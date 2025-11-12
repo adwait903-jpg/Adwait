@@ -1,0 +1,130 @@
+ARRAY_SIZE = 24
+NUM_ROWS = 8
+NUM_COLS = 3
+
+start MAIN
+    declare arr as array with ARRAY_SIZE elements
+    declare arr2d as 2D array with NUM_ROWS rows and NUM_COLS colums
+    
+    // first we setup the array with values
+    CALL set_array(arr, ARRAY_SIZE)
+    DISPLAY "Initial Array"
+    CALL print_array(arr, ARRAY_SIZE)
+    
+    // now removing an elemnt at position 3
+    DISPLAY "After Removing Element at Index 3"
+    CALL remove_element(arr, ARRAY_SIZE, 3)
+    CALL print_array(arr, ARRAY_SIZE)
+    
+    // putting back value 5 at position 3
+    DISPLAY "After Inserting 5 at Index 3"
+    CALL insert_element(arr, ARRAY_SIZE, 3, 5)
+    CALL print_array(arr, ARRAY_SIZE)
+    
+    // converting 1d array to 2d matix
+    DISPLAY "Reshaped 2D Matrix"
+    CALL reshape_to_2d(arr, ARRAY_SIZE, arr2d)
+    CALL print_matrix(arr2d, NUM_ROWS)
+END MAIN
+
+
+// this function prints out all the array elements
+FUNCTION print_array(array, length)
+    FOR i starting from 0 upto length - 1
+        DISPLAY "array[" + i + "] = " + array[i]
+    END FOR
+END FUNCTION
+
+
+// this one prints the 2d matrix
+FUNCTION print_matrix(mat, rows)
+    FOR i starting from 0 upto rows - 1
+        FOR j starting from 0 upto NUM_COLS - 1
+            DISPLAY "mat[" + i + "][" + j + "] = " + mat[i][j]
+        END FOR
+        DISPLAY blank line
+    END FOR
+END FUNCTION
+
+
+// fills the array with numbers 0,1,2,3... etc
+FUNCTION set_array(arr, length)
+    FOR i starting from 0 upto length - 1
+        assign arr[i] the value i
+    END FOR
+END FUNCTION
+
+
+// removes an element from the array by shifting everything left
+FUNCTION remove_element(arr, length, position)
+    IF position is less than 0 OR position is more than or equal to length THEN
+        DISPLAY "Error: Invalid index"
+        EXIT function
+    END IF
+    
+    // shift all elements to the left
+    FOR i starting from position upto length - 2
+        assign arr[i] = arr[i + 1]
+    END FOR
+    
+    DISPLAY "Succesfully removed element"
+END FUNCTION
+
+
+// inserts a value at the given postion by shifting elements to the right
+FUNCTION insert_element(arr, length, position, value)
+    IF position is less than 0 OR position is more than or equal to length THEN
+        DISPLAY "Error: Invalid index"
+        EXIT function
+    END IF
+    
+    // shift elements to right to make space
+    FOR i starting from length - 1 going down to position + 1
+        assign arr[i] = arr[i - 1]
+    END FOR
+    
+    assign arr[position] = value
+    DISPLAY "Succesfully inserted value"
+END FUNCTION
+
+
+// converts a 1D array into 2D array (row by row)
+FUNCTION reshape_to_2d(arr, length, arr2d)
+    IF length is not equal to NUM_ROWS times NUM_COLS THEN
+        DISPLAY "Error: Size doesnt match"
+        EXIT function
+    END IF
+    
+    set index = 0
+    FOR i starting from 0 upto NUM_ROWS - 1
+        FOR j starting from 0 upto NUM_COLS - 1
+            assign arr2d[i][j] = arr[index]
+            increase index by 1
+        END FOR
+    END FOR
+    
+    DISPLAY "Succesfully reshaped array"
+END FUNCTION
+
+
+// checks if theres any duplicate values in array
+FUNCTION has_duplicates(arr, length)
+    FOR i starting from 0 upto length - 1
+        FOR j starting from i + 1 upto length - 1
+            IF arr[i] equals arr[j] THEN
+                RETURN true
+            END IF
+        END FOR
+    END FOR
+    RETURN false
+END FUNCTION
+
+
+// creates a reversed copy of the array
+FUNCTION flip_array(arr, length, flipped)
+    FOR i starting from 0 upto length - 1
+        assign flipped[i] = arr[length - 1 - i]
+    END FOR
+    DISPLAY "Array succesfully flipped"
+END FUNCTION
+
