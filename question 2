@@ -1,0 +1,233 @@
+#include <stdio.h>
+#include <string.h>
+#include <strings.h>  
+
+#define numofsubjects 3
+#define numofstudents 5
+
+// Struct for each student's record
+struct student {
+    char firstname[30];
+    char lastname[30];
+    int sid;
+    float submarks[numofsubjects];
+    float aggmarks;  
+    char grade[15];
+};
+
+
+void enrol(struct student students[], int *count);
+void searchupdate(struct student students[], int count);
+void topstudents(struct student students[], int count);
+
+
+int main() {
+struct student students[numofstudents];
+    int count = 0;
+    int o;
+
+    do {
+        printf("1-enrol\n");
+printf("2-search and update\n");
+        printf("3-top students\n");
+        printf("4-exit\n");
+printf("enter option: ");
+        scanf("%d", &o);
+
+        if (o == 1)
+enrol(students, &count);
+        else if (o == 2)
+            searchupdate(students, count);
+        else if (o == 3)
+topstudents(students, count);
+        else if (o == 4)
+            printf("End of program\n");
+else
+            printf("Invalid option\n");
+
+    } while (o != 4);
+
+    return 0;
+}
+
+
+void enrol(struct student students[], int *count) {
+    if (*count >= numofstudents) {
+printf("class is full\n");
+        return;
+    }
+
+struct student s;
+    printf("enter student ID: ");
+    scanf("%d", &s.sid);
+
+    printf("enter first name: ");
+scanf("%s", s.firstname);
+    printf("enter last name: ");
+    scanf("%s", s.lastname);
+
+int allent = 1;
+    float sum = 0;
+    for (int i = 0; i < numofsubjects; i++) {
+        int c;
+printf("Do you want to enter mark for Subject %d (1/0)? ", i + 1);  
+        scanf("%d", &c);  
+
+        if (c == 1) {
+printf("enter mark (0-100): ");
+            scanf("%f", &s.submarks[i]);
+            if (s.submarks[i] < 0 || s.submarks[i] > 100) {
+                printf("invalid marks, default value to -1.\n");
+s.submarks[i] = -1;
+                allent = 0;
+            } else {
+sum += s.submarks[i];
+            }
+        } else {
+            s.submarks[i] = -1;
+allent = 0;
+        }
+    }
+
+    if (allent) {
+s.aggmarks = sum / numofsubjects;
+        if (s.aggmarks >= 85)
+            strcpy(s.grade, "HD");
+else if (s.aggmarks >= 75)
+            strcpy(s.grade, "D");
+        else if (s.aggmarks >= 65)
+strcpy(s.grade, "C");
+        else if (s.aggmarks >= 50)
+            strcpy(s.grade, "P");
+else
+            strcpy(s.grade, "F");
+    } else {
+        s.aggmarks = -1;
+strcpy(s.grade, "undefined");
+    }
+
+    students[*count] = s;
+(*count)++;
+
+    printf("student enrolled successfully!\n");
+}
+
+
+void searchupdate(struct student students[], int count) {
+    if (count == 0) {
+printf("no students to search.\n");
+        return;
+    }
+
+int choice;
+    printf("\nSearch by:\n"
+           "1. Student ID\n"
+"2. Last Name\n"
+           "Enter choice: ");
+    scanf("%d", &choice);
+
+    int found = -1;
+if (choice == 1) {
+        int id;
+        printf("enter student ID: ");
+scanf("%d", &id);
+        for (int i = 0; i < count; i++) {
+            if (students[i].sid == id)
+found = i;
+        }
+    } else if (choice == 2) {
+        char lname[30];
+printf("enter last name: ");
+        scanf("%s", lname);
+        for (int i = 0; i < count; i++) {
+if (strcasecmp(students[i].lastname, lname) == 0)
+                found = i;
+        }
+} else {
+        printf("invalid option.\n");
+        return;
+    }
+
+    if (found == -1) {
+printf("student not found\n");  // Fixed message
+        return;
+    }
+
+printf("\nStudent Found:\n");
+    printf("ID: %d\nName: %s %s\nAggregate: %.2f\nGrade: %s\n",  // Changed to %.2f for float
+           students[found].sid,
+students[found].firstname,
+           students[found].lastname,
+           students[found].aggmarks,
+students[found].grade);
+
+    int c;
+    printf("Do you want to update first name or marks (1/0)? ");
+scanf("%d", &c);  
+    if (c == 1) {
+        printf("enter new first name: ");
+scanf("%s", students[found].firstname);
+        
+        int allvalid = 1;  
+float sum = 0;
+        for (int i = 0; i < numofsubjects; i++) {
+            printf("enter new mark for subject %d (0-100): ", i + 1);
+scanf("%f", &students[found].submarks[i]);
+            if (students[found].submarks[i] < 0 || students[found].submarks[i] > 100) {
+                printf("invalid marks, setting to -1.\n");
+students[found].submarks[i] = -1;
+                allvalid = 0;
+            } else {
+sum += students[found].submarks[i];
+            }
+        }
+        
+if (allvalid) {
+            students[found].aggmarks = sum / numofsubjects;
+            if (students[found].aggmarks >= 85)
+strcpy(students[found].grade, "HD");
+            else if (students[found].aggmarks >= 75)
+                strcpy(students[found].grade, "D");
+else if (students[found].aggmarks >= 65)
+                strcpy(students[found].grade, "C");
+            else if (students[found].aggmarks >= 50)
+strcpy(students[found].grade, "P");
+            else
+                strcpy(students[found].grade, "F");
+} else {
+            students[found].aggmarks = -1;
+            strcpy(students[found].grade, "undefined");
+}
+
+        printf("updated student record\n");
+    }
+}
+
+
+void topstudents(struct student student[], int count) {
+if (count == 0) {
+        printf("No student records available.\n");
+        return;
+    }
+
+float highest = -1; 
+    for (int i = 0; i < count; i++) {
+        if (student[i].aggmarks > highest && student[i].aggmarks != -1) 
+highest = student[i].aggmarks;
+    }
+
+    if (highest == -1) {
+printf("No students with valid aggregate marks.\n");
+        return;
+    }
+
+printf("\nTop Student(s):\n");
+    for (int i = 0; i < count; i++) {
+        if (student[i].aggmarks == highest) {
+printf("%s %s (ID: %d) | Aggregate: %.2f | Grade: %s\n",  
+                   student[i].firstname, student[i].lastname,
+                   student[i].sid, student[i].aggmarks,
+student[i].grade);
+        }
+    }
+}
